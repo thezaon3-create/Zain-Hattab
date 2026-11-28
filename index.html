@@ -212,6 +212,45 @@
       font-weight: 700;
     }
 
+    .btn-nightmare {
+      background: linear-gradient(135deg, #b91c1c, #ef4444);
+      color: #ffffff;
+      border-color: rgba(252, 165, 165, 0.4);
+      font-weight: 800;
+      padding: 14px 20px;
+      font-size: 1rem;
+      border-radius: 14px;
+      box-shadow: 0 8px 20px rgba(239, 68, 68, 0.3);
+      width: 100%;
+    }
+
+    .btn-normal-mode {
+      background: linear-gradient(135deg, #059669, #10b981);
+      color: #ffffff;
+      border-color: rgba(110, 231, 183, 0.4);
+      font-weight: 800;
+      padding: 14px 20px;
+      font-size: 1rem;
+      border-radius: 14px;
+      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.25);
+      width: 100%;
+    }
+
+    .mode-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .mode-sub {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 500;
+      opacity: 0.9;
+      margin-top: 3px;
+    }
+
     .btn-danger {
       background: rgba(239, 68, 68, 0.18);
       border-color: rgba(239, 68, 68, 0.45);
@@ -535,7 +574,10 @@
         </div>
         <div class="stat-pill">
           <span class="stat-label">الجولة:</span>
-          <span id="runMoneyVal">0</span>
+          <span id="runMoneyVal">0 / 5000</span>
+        </div>
+        <div class="stat-pill">
+          <span id="modeBadge">🌿 عادي</span>
         </div>
         <div class="stat-pill">
           <span id="timePhaseBadge">🌅 الصبح</span>
@@ -598,11 +640,49 @@
         </div>
       </div>
 
+      <!-- Difficulty Selection Overlay -->
+      <div id="difficultyOverlay" class="overlay hidden">
+        <div class="card">
+          <h2 style="margin-bottom:8px;">⚔️ اختر مستوى الصعوبة</h2>
+          <p style="margin-bottom:14px;">اختر الوضع الذي يناسبك قبل بدء الجولة:</p>
+          <div class="mode-stack">
+            <button id="normalModeBtn" class="btn btn-normal-mode" type="button">
+              <span>🌿 الوضع العادي<span class="mode-sub">سرعة متزنة ومكافآت أكبر وصخور أقل</span></span>
+            </button>
+            <button id="nightmareModeBtn" class="btn btn-nightmare" type="button">
+              <span>💀 نايت مير مود (1%)<span class="mode-sub">صخور مائلة وعملاقة وسرعة جنونية — تحدي الـ 5000!</span></span>
+            </button>
+          </div>
+          <div class="card-actions">
+            <button id="closeDifficultyBtn" class="btn" type="button">رجوع</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Shop Mode Selection Overlay -->
+      <div id="shopSelectOverlay" class="overlay hidden">
+        <div class="card">
+          <h2 style="margin-bottom:8px;">🛒 اختر المتجر</h2>
+          <p style="margin-bottom:14px;">متجر كل وضع مستقل عن الآخر — أسعار النايت مير مضاعفة 3 مرات:</p>
+          <div class="mode-stack">
+            <button id="openNormalShopBtn" class="btn btn-normal-mode" type="button">
+              <span>🌿 متجر الوضع العادي<span class="mode-sub">الأسعار العادية وتطويرات الوضع العادي</span></span>
+            </button>
+            <button id="openNightmareShopBtn" class="btn btn-nightmare" type="button">
+              <span>💀 متجر نايت مير (3x)<span class="mode-sub">أسعار مضاعفة 3 مرات وتطويرات خاصة بالنايت مير</span></span>
+            </button>
+          </div>
+          <div class="card-actions">
+            <button id="closeShopSelectBtn" class="btn" type="button">رجوع</button>
+          </div>
+        </div>
+      </div>
+
       <!-- Shop Overlay (Upgrades Only) -->
       <div id="shopOverlay" class="overlay hidden">
         <div class="card">
           <div class="shop-header">
-            <h2 style="margin:0;">🛒 متجر التطوير</h2>
+            <h2 id="shopTitle" style="margin:0;">🛒 متجر التطوير</h2>
             <span id="shopWallet" class="shop-wallet">0 💰</span>
           </div>
           <p style="margin-bottom:10px;">طوّر قدراتك بالمصاري لتجمع أكثر وتحمي نفسك!</p>
@@ -674,7 +754,12 @@
       const controlsBar = document.getElementById('controlsBar');
       const walletEl = document.getElementById('walletVal');
       const runMoneyEl = document.getElementById('runMoneyVal');
+      const modeBadge = document.getElementById('modeBadge');
       const timePhaseBadge = document.getElementById('timePhaseBadge');
+      const difficultyOverlay = document.getElementById('difficultyOverlay');
+      const normalModeBtn = document.getElementById('normalModeBtn');
+      const nightmareModeBtn = document.getElementById('nightmareModeBtn');
+      const closeDifficultyBtn = document.getElementById('closeDifficultyBtn');
       const speedBadgeEl = document.getElementById('speedBadge');
       const heartsEl = document.getElementById('heartsVal');
 
@@ -699,7 +784,12 @@
       const openShopBtn = document.getElementById('openShopBtn');
       const openSettingsBtn = document.getElementById('openSettingsBtn');
 
+      const shopSelectOverlay = document.getElementById('shopSelectOverlay');
+      const openNormalShopBtn = document.getElementById('openNormalShopBtn');
+      const openNightmareShopBtn = document.getElementById('openNightmareShopBtn');
+      const closeShopSelectBtn = document.getElementById('closeShopSelectBtn');
       const shopOverlay = document.getElementById('shopOverlay');
+      const shopTitle = document.getElementById('shopTitle');
       const shopWalletEl = document.getElementById('shopWallet');
       const shopListEl = document.getElementById('shopList');
       const shopPlayBtn = document.getElementById('shopPlayBtn');
@@ -727,35 +817,48 @@
 
       let saveState = loadSave();
 
+      function defaultUpgrades() {
+        return { luck: 0, multiplier: 0, hearts: 0, magnet: 0, slowmo: 0 };
+      }
+
+      function sanitizeUpgrades(up) {
+        up = up || {};
+        return {
+          luck: Math.min(5, Math.max(0, parseInt(up.luck, 10) || 0)),
+          multiplier: Math.min(5, Math.max(0, parseInt(up.multiplier, 10) || 0)),
+          hearts: Math.min(3, Math.max(0, parseInt(up.hearts, 10) || 0)),
+          magnet: Math.min(4, Math.max(0, parseInt(up.magnet, 10) || 0)),
+          slowmo: Math.min(6, Math.max(0, parseInt(up.slowmo, 10) || 0))
+        };
+      }
+
       function defaultSave() {
         return {
           wallet: 0,
           bestRun: 0,
           won5000: false,
-          upgrades: {
-            luck: 0,
-            multiplier: 0,
-            hearts: 0,
-            magnet: 0,
-            slowmo: 0
-          }
+          upgradesNormal: defaultUpgrades(),
+          upgradesNightmare: defaultUpgrades()
         };
       }
 
       function sanitizeSave(parsed) {
-        const up = (parsed && parsed.upgrades) || {};
+        const legacy = parsed && parsed.upgrades;
         return {
           wallet: Math.max(0, parseInt(parsed && parsed.wallet, 10) || 0),
           bestRun: Math.max(0, parseInt(parsed && parsed.bestRun, 10) || 0),
           won5000: Boolean(parsed && parsed.won5000),
-          upgrades: {
-            luck: Math.min(5, Math.max(0, parseInt(up.luck, 10) || 0)),
-            multiplier: Math.min(5, Math.max(0, parseInt(up.multiplier, 10) || 0)),
-            hearts: Math.min(3, Math.max(0, parseInt(up.hearts, 10) || 0)),
-            magnet: Math.min(4, Math.max(0, parseInt(up.magnet, 10) || 0)),
-            slowmo: Math.min(6, Math.max(0, parseInt(up.slowmo, 10) || 0))
-          }
+          upgradesNormal: sanitizeUpgrades((parsed && parsed.upgradesNormal) || legacy),
+          upgradesNightmare: sanitizeUpgrades(parsed && parsed.upgradesNightmare)
         };
+      }
+
+      let shopMode = 'normal'; // 'normal' | 'nightmare'
+      function getActiveUpgrades() {
+        return difficultyMode === 'nightmare' ? saveState.upgradesNightmare : saveState.upgradesNormal;
+      }
+      function getShopUpgrades() {
+        return shopMode === 'nightmare' ? saveState.upgradesNightmare : saveState.upgradesNormal;
       }
 
       function loadSave() {
@@ -883,7 +986,8 @@
       let rafId = null;
       let lastTime = 0;
 
-      let gameState = 'start'; // 'start' | 'playing' | 'paused' | 'gameover'
+      let gameState = 'start';
+      let difficultyMode = 'normal'; // 'normal' | 'nightmare' // 'start' | 'playing' | 'paused' | 'gameover'
       let runMoney = 0;
       let maxLives = 3;
       let lives = 3;
@@ -954,26 +1058,30 @@
       }
 
       function getActiveMagnetRadius() {
-        const lvl = saveState.upgrades.magnet;
+        const lvl = getActiveUpgrades().magnet;
         if (lvl <= 0 || magnetActiveTimer <= 0) return 0;
         return 105 + lvl * 35;
       }
 
       function getMoneyMultiplier() {
-        return 1 + saveState.upgrades.multiplier * 0.2;
+        const step = difficultyMode === 'nightmare' ? 0.2 : 0.35;
+        return 1 + getActiveUpgrades().multiplier * step;
       }
 
       function getMaxLives() {
-        return 3 + saveState.upgrades.hearts;
+        return 3 + getActiveUpgrades().hearts;
       }
 
       function getSlowmoDuration() {
-        return SLOWMO_DURATIONS[saveState.upgrades.slowmo] || 0;
+        return SLOWMO_DURATIONS[getActiveUpgrades().slowmo] || 0;
       }
 
       // Much gentler, gradual difficulty progression
       function getGameSpeedFactor() {
-        return Math.min(4.2, 1.55 + elapsed / 22);
+        if (difficultyMode === 'nightmare') {
+          return Math.min(4.8, 1.85 + elapsed / 15);
+        }
+        return Math.min(2.6, 1.05 + elapsed / 45);
       }
 
       function ensureAudio() {
@@ -1077,7 +1185,8 @@
       function updateHud() {
         walletEl.textContent = saveState.wallet + ' 💰';
         welcomeWalletBadge.textContent = 'رصيدك الحالي: ' + saveState.wallet + ' 💰';
-        runMoneyEl.textContent = String(runMoney);
+        modeBadge.textContent = difficultyMode === 'nightmare' ? '💀 نايت مير' : '🌿 عادي';
+        runMoneyEl.textContent = difficultyMode === 'nightmare' ? (runMoney + ' / 5000') : String(runMoney);
         const phase = TIME_PHASES[getCurrentPhaseIndex()];
         timePhaseBadge.textContent = phase.label + (isRaining ? ' 🌧️' : '');
         speedBadgeEl.textContent = getGameSpeedFactor().toFixed(1) + 'x';
@@ -1109,7 +1218,7 @@
           slowmoPill.classList.add('hidden');
         }
 
-        if (saveState.upgrades.magnet > 0) {
+        if (getActiveUpgrades().magnet > 0) {
           magnetBtn.classList.remove('hidden');
           if (magnetActiveTimer > 0) {
             magnetBtn.disabled = true;
@@ -1125,7 +1234,7 @@
           magnetBtn.classList.add('hidden');
         }
 
-        if (saveState.upgrades.slowmo > 0) {
+        if (getActiveUpgrades().slowmo > 0) {
           slowmoBtn.classList.remove('hidden');
           if (slowmoActiveTimer > 0) {
             slowmoBtn.disabled = true;
@@ -1145,14 +1254,17 @@
       }
 
       function renderShop() {
+        const upObj = getShopUpgrades();
+        const priceMult = shopMode === 'nightmare' ? 3 : 1;
+        shopTitle.textContent = shopMode === 'nightmare' ? '💀 متجر نايت مير (3x)' : '🌿 متجر الوضع العادي';
         shopWalletEl.textContent = saveState.wallet + ' 💰';
         shopListEl.innerHTML = '';
 
         for (let i = 0; i < UPGRADE_DEFS.length; i++) {
           const def = UPGRADE_DEFS[i];
-          const lvl = saveState.upgrades[def.id];
+          const lvl = upObj[def.id];
           const isMax = lvl >= def.max;
-          const cost = isMax ? 0 : def.costs[lvl];
+          const cost = isMax ? 0 : def.costs[lvl] * priceMult;
           const canAfford = !isMax && saveState.wallet >= cost;
 
           const row = document.createElement('div');
@@ -1193,7 +1305,7 @@
             if (isMax || saveState.wallet < cost) return;
             ensureAudio();
             saveState.wallet -= cost;
-            saveState.upgrades[def.id] += 1;
+            upObj[def.id] += 1;
             persistSave();
             playBuySound();
             maxLives = getMaxLives();
@@ -1208,9 +1320,20 @@
         }
       }
 
-      function openShop() {
+      function openShopSelect() {
         ensureAudio();
         overlay.classList.add('hidden');
+        settingsOverlay.classList.add('hidden');
+        shopOverlay.classList.add('hidden');
+        difficultyOverlay.classList.add('hidden');
+        shopSelectOverlay.classList.remove('hidden');
+      }
+
+      function openShop(mode) {
+        shopMode = mode || 'normal';
+        ensureAudio();
+        overlay.classList.add('hidden');
+        shopSelectOverlay.classList.add('hidden');
         settingsOverlay.classList.add('hidden');
         shopOverlay.classList.remove('hidden');
         renderShop();
@@ -1218,7 +1341,7 @@
 
       function closeShop() {
         shopOverlay.classList.add('hidden');
-        overlay.classList.remove('hidden');
+        shopSelectOverlay.classList.remove('hidden');
         updateHud();
       }
 
@@ -1239,7 +1362,7 @@
 
       function activateMagnet() {
         if (gameState !== 'playing') return;
-        if (saveState.upgrades.magnet <= 0) return;
+        if (getActiveUpgrades().magnet <= 0) return;
         if (magnetUsedInRun || magnetActiveTimer > 0) return;
 
         ensureAudio();
@@ -1252,7 +1375,7 @@
 
       function activateSlowmo() {
         if (gameState !== 'playing') return;
-        if (saveState.upgrades.slowmo <= 0) return;
+        if (getActiveUpgrades().slowmo <= 0) return;
         if (slowmoActiveTimer > 0 || slowmoCooldownTimer > 0) return;
 
         ensureAudio();
@@ -1271,8 +1394,8 @@
         elapsed = 0;
         worldClock = 0;
         spawnTimer = 0.35;
-        shieldSpawnTimer = 60 + Math.random() * 20;
-        heartSpawnTimer = 25 + Math.random() * 12;
+        shieldSpawnTimer = difficultyMode === 'nightmare' ? (85 + Math.random() * 30) : (55 + Math.random() * 20);
+        heartSpawnTimer = difficultyMode === 'nightmare' ? (55 + Math.random() * 20) : (28 + Math.random() * 12);
         shieldActiveTimer = 0;
         magnetActiveTimer = 0;
         magnetUsedInRun = false;
@@ -1299,12 +1422,22 @@
         updateHud();
       }
 
-      function startGame() {
+      function openDifficultySelect() {
+        ensureAudio();
+        overlay.classList.add('hidden');
+        shopOverlay.classList.add('hidden');
+        settingsOverlay.classList.add('hidden');
+        difficultyOverlay.classList.remove('hidden');
+      }
+
+      function startGame(mode) {
+        if (mode) difficultyMode = mode;
         ensureAudio();
         resetGame();
         gameState = 'playing';
         overlay.classList.add('hidden');
         overlay.classList.remove('start-bg');
+        difficultyOverlay.classList.add('hidden');
         shopOverlay.classList.add('hidden');
         settingsOverlay.classList.add('hidden');
         syncChromeVisibility();
@@ -1385,30 +1518,37 @@
         const x = margin + Math.random() * Math.max(40, viewW - margin * 2);
         const spd = getGameSpeedFactor();
         const roll = Math.random();
-        const gemThreshold = 0.62 - saveState.upgrades.luck * 0.045;
+        const gemThreshold = 0.62 - getActiveUpgrades().luck * 0.045;
 
         let type = forcedType || 'star';
+        let isGiant = false;
+        const isNM = difficultyMode === 'nightmare';
         if (!forcedType) {
-          if (roll > 0.44) {
+          if (roll > (isNM ? 0.34 : 0.72)) {
             type = 'rock';
-          } else if (roll > gemThreshold * 0.72) {
+            isGiant = isNM && Math.random() < 0.22;
+          } else if (roll > (isNM ? gemThreshold * 0.58 : gemThreshold)) {
             type = 'gem';
           }
         }
 
-        let baseVy = 275;
-        if (type === 'rock') baseVy = 345;
-        else if (type === 'shield') baseVy = 240;
-        else if (type === 'heart') baseVy = 230;
+        let baseVy = isNM ? 310 : 180;
+        if (type === 'rock') baseVy = isNM ? (isGiant ? 380 : 420) : 210;
+        else if (type === 'shield') baseVy = isNM ? 260 : 160;
+        else if (type === 'heart') baseVy = isNM ? 250 : 155;
+
+        const vxDrift = (isNM && type === 'rock' && Math.random() < 0.45) ? (Math.random() - 0.5) * 150 : 0;
 
         items.push({
           x: x,
-          y: -24,
-          r: type === 'rock' ? 17 : (type === 'shield' || type === 'heart' ? 18 : 15),
-          vy: baseVy * spd + Math.random() * 40,
+          y: -26,
+          r: type === 'rock' ? (isGiant ? 24 : 17) : (type === 'shield' || type === 'heart' ? 18 : 14),
+          vx: vxDrift,
+          vy: baseVy * spd + Math.random() * 65,
           type: type,
+          giant: isGiant,
           rot: Math.random() * Math.PI * 2,
-          vRot: (type === 'shield' || type === 'heart') ? 0 : (Math.random() - 0.5) * 3.2
+          vRot: (type === 'shield' || type === 'heart') ? 0 : (Math.random() - 0.5) * 4.5
         });
       }
 
@@ -1524,25 +1664,28 @@
           player.walkPhase = 0;
         }
 
-        // Hard mode fast spawn ramp
         spawnTimer -= dt * worldScale;
         if (spawnTimer <= 0) {
           spawnItem();
-          const minInterval = 0.11;
-          const baseInterval = Math.max(minInterval, 0.42 - elapsed * 0.006);
-          spawnTimer = baseInterval + Math.random() * 0.08;
+          if (difficultyMode === 'nightmare') {
+            const baseInterval = Math.max(0.075, 0.28 - elapsed * 0.005);
+            spawnTimer = baseInterval + Math.random() * 0.05;
+          } else {
+            const baseInterval = Math.max(0.28, 0.85 - elapsed * 0.006);
+            spawnTimer = baseInterval + Math.random() * 0.18;
+          }
         }
 
         shieldSpawnTimer -= dt;
         if (shieldSpawnTimer <= 0) {
           spawnItem('shield');
-          shieldSpawnTimer = 62 + Math.random() * 22;
+          shieldSpawnTimer = difficultyMode === 'nightmare' ? (90 + Math.random() * 30) : (60 + Math.random() * 20);
         }
 
         heartSpawnTimer -= dt;
         if (heartSpawnTimer <= 0) {
           spawnItem('heart');
-          heartSpawnTimer = 28 + Math.random() * 12;
+          heartSpawnTimer = difficultyMode === 'nightmare' ? (58 + Math.random() * 22) : (28 + Math.random() * 12);
         }
 
         const px = player.x;
@@ -1551,6 +1694,8 @@
 
         for (let i = items.length - 1; i >= 0; i--) {
           const it = items[i];
+          it.x += (it.vx || 0) * worldScale * dt;
+          if (it.x < it.r || it.x > viewW - it.r) it.vx = -(it.vx || 0);
           it.y += it.vy * worldScale * dt;
           it.rot += it.vRot * worldScale * dt;
 
@@ -1559,7 +1704,7 @@
             const mdy = py - it.y;
             const dist = Math.hypot(mdx, mdy);
             if (dist > 1 && dist < magnetR) {
-              const pullSpeed = 240 + saveState.upgrades.magnet * 55;
+              const pullSpeed = 240 + getActiveUpgrades().magnet * 55;
               it.x += (mdx / dist) * pullSpeed * dt;
               it.y += (mdy / dist) * pullSpeed * dt;
             }
@@ -1583,12 +1728,13 @@
                 continue;
               }
               if (player.invulnTimer <= 0) {
-                lives -= 1;
+                const dmg = it.giant ? 2 : 1;
+                lives = Math.max(0, lives - dmg);
                 combo = 0;
-                player.invulnTimer = 1.05;
+                player.invulnTimer = 0.85;
                 playHitSound();
-                addParticles(it.x, it.y, '#ef4444', 14);
-                addFloatingText(player.x, player.y - player.h - 10, '-1 ❤️', '#fca5a5');
+                addParticles(it.x, it.y, '#ef4444', it.giant ? 22 : 14);
+                addFloatingText(player.x, player.y - player.h - 10, '-' + dmg + ' ❤️', '#fca5a5');
                 updateHud();
                 items.splice(i, 1);
                 if (lives <= 0) {
@@ -1622,8 +1768,9 @@
               continue;
             } else {
               combo += 1;
-              const baseVal = it.type === 'gem' ? 8 : 3;
-              const comboBonus = combo >= 8 ? 2 : 0;
+              const isNM = difficultyMode === 'nightmare';
+              const baseVal = it.type === 'gem' ? (isNM ? 6 : 16) : (isNM ? 2 : 6);
+              const comboBonus = isNM ? (combo >= 10 ? 2 : 0) : (combo >= 5 ? 4 : 0);
               const earned = Math.round((baseVal + comboBonus) * getMoneyMultiplier());
 
               runMoney += earned;
@@ -1634,7 +1781,7 @@
               addParticles(it.x, it.y, it.type === 'gem' ? '#38bdf8' : '#fbbf24', 12);
               addFloatingText(it.x, it.y - 12, '+' + earned + ' 💰', it.type === 'gem' ? '#7dd3fc' : '#fde047');
 
-              if (!saveState.won5000 && saveState.wallet >= 5000) {
+              if (!saveState.won5000 && runMoney >= 5000) {
                 saveState.won5000 = true;
                 persistSave();
                 triggerVictory5000();
@@ -2267,15 +2414,35 @@
         if (gameState === 'paused') {
           togglePause();
         } else {
-          startGame();
+          openDifficultySelect();
         }
       });
 
-      openShopBtn.addEventListener('click', openShop);
+      normalModeBtn.addEventListener('click', function () {
+        startGame('normal');
+      });
+
+      nightmareModeBtn.addEventListener('click', function () {
+        startGame('nightmare');
+      });
+
+      closeDifficultyBtn.addEventListener('click', function () {
+        difficultyOverlay.classList.add('hidden');
+        overlay.classList.remove('hidden');
+      });
+
+      openShopBtn.addEventListener('click', openShopSelect);
+      openNormalShopBtn.addEventListener('click', function () { openShop('normal'); });
+      openNightmareShopBtn.addEventListener('click', function () { openShop('nightmare'); });
+      closeShopSelectBtn.addEventListener('click', function () {
+        shopSelectOverlay.classList.add('hidden');
+        overlay.classList.remove('hidden');
+        updateHud();
+      });
       closeShopBtn.addEventListener('click', closeShop);
       openSettingsBtn.addEventListener('click', openSettings);
       closeSettingsBtn.addEventListener('click', closeSettings);
-      shopPlayBtn.addEventListener('click', startGame);
+      shopPlayBtn.addEventListener('click', openDifficultySelect);
       magnetBtn.addEventListener('click', activateMagnet);
       slowmoBtn.addEventListener('click', activateSlowmo);
 
